@@ -136,7 +136,8 @@ keybindings:
     bindings: ['alt+x']
 
   # === Toggle floating/tiling (alt+z) === (AeroSpace: alt-z = 'layout floating tiling')
-  - commands: ['toggle-floating --centered']
+  # Using toggle-tiling instead of toggle-floating to avoid fullscreen bug (glzr-io/glazewm#1013)
+  - commands: ['toggle-tiling']
     bindings: ['alt+z']
 
   # === Layout direction toggles ===
