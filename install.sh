@@ -3,6 +3,36 @@ set -e
 
 DOTFILES_DIR="$(cd "$(dirname "$0")" && pwd)"
 
+##### Install dependencies #####
+echo "Installing dependencies..."
+
+# Install Homebrew if missing
+if ! command -v brew &>/dev/null; then
+  echo "Installing Homebrew..."
+  /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+fi
+
+# Taps
+brew tap FelixKratz/formulae 2>/dev/null
+brew tap kvndrsslr/homebrew-formulae 2>/dev/null
+brew tap nikitabobko/tap 2>/dev/null
+
+# Formulae
+brew install sketchybar jq 2>/dev/null || true
+
+# Casks
+brew install --cask nikitabobko/tap/aerospace 2>/dev/null || true
+brew install --cask font-hack-nerd-font 2>/dev/null || true
+brew install --cask font-sketchybar-app-font 2>/dev/null || true
+brew install --cask font-sf-pro 2>/dev/null || true
+
+# JankyBorders
+brew install FelixKratz/formulae/borders 2>/dev/null || true
+
+echo "Dependencies installed."
+echo ""
+
+##### Symlink configs #####
 link() {
   local src="$DOTFILES_DIR/$1"
   local dest="$HOME/$1"
@@ -29,5 +59,24 @@ link ".glzr/zebar/settings.json"
 # AeroSpace
 link ".aerospace.toml"
 
+# SketchyBar
+link ".config/sketchybar/sketchybarrc"
+link ".config/sketchybar/plugins/aerospace.sh"
+link ".config/sketchybar/plugins/space_windows.sh"
+link ".config/sketchybar/plugins/icon_map_fn.sh"
+link ".config/sketchybar/plugins/front_app.sh"
+link ".config/sketchybar/plugins/clock.sh"
+link ".config/sketchybar/plugins/battery.sh"
+link ".config/sketchybar/plugins/volume.sh"
+link ".config/sketchybar/plugins/wifi.sh"
+link ".config/sketchybar/plugins/memswap.sh"
+
 echo ""
-echo "Done! Restart GlazeWM/Zebar/AeroSpace to pick up changes."
+echo "Starting services..."
+brew services start sketchybar 2>/dev/null || true
+
+echo ""
+echo "Done! Next steps:"
+echo "  1. Open AeroSpace (it starts at login automatically)"
+echo "  2. Grant Accessibility permissions when prompted"
+echo "  3. Hide macOS menu bar: System Settings > Control Center > Automatically hide and show the menu bar > Always"
