@@ -1,0 +1,206 @@
+general:
+  startup_commands: ['shell-exec zebar']
+  shutdown_commands: ['shell-exec taskkill /IM zebar.exe /F']
+  config_reload_commands: []
+  focus_follows_cursor: false
+
+  # Match AeroSpace: re-focusing the current workspace toggles back to previous
+  toggle_workspace_on_refocus: false
+
+  cursor_jump:
+    enabled: true
+    # Match AeroSpace: on-focused-monitor-changed = ['move-mouse monitor-lazy-center']
+    trigger: 'monitor_focus'
+
+  hide_method: 'cloak'
+  show_all_in_taskbar: false
+
+gaps:
+  scale_with_dpi: true
+  # Match AeroSpace: all gaps = 0
+  inner_gap: '4px'
+  outer_gap:
+    top: '8px'
+    right: '0px'
+    bottom: '0px'
+    left: '0px'
+
+window_effects:
+  focused_window:
+    border:
+      enabled: true
+      color: '#8dbcff'
+    hide_title_bar:
+      enabled: false
+    corner_style:
+      enabled: false
+      style: 'square'
+    transparency:
+      enabled: false
+      opacity: '95%'
+  other_windows:
+    border:
+      enabled: true
+      color: '#a1a1a1'
+    hide_title_bar:
+      enabled: false
+    corner_style:
+      enabled: false
+      style: 'square'
+    transparency:
+      enabled: false
+      opacity: '0%'
+
+window_behavior:
+  initial_state: 'tiling'
+  state_defaults:
+    floating:
+      centered: true
+      shown_on_top: false
+    fullscreen:
+      maximized: false
+      shown_on_top: false
+
+workspaces:
+  # Match AeroSpace workspace names: 1, 2, 3, q, w, e, a
+  - name: '1'
+    bind_to_monitor: 2
+  - name: '2'
+    bind_to_monitor: 2
+  - name: '3'
+    bind_to_monitor: 2
+  - name: 'q'
+    bind_to_monitor: 3
+  - name: 'w'
+    bind_to_monitor: 3
+  - name: 'e'
+    bind_to_monitor: 3
+  - name: 'a'
+    bind_to_monitor: 1
+
+window_rules:
+  - commands: ['ignore']
+    match:
+      - window_process: { equals: 'zebar' }
+      - window_title: { regex: '[Pp]icture.in.[Pp]icture' }
+        window_class: { regex: 'Chrome_WidgetWin_1|MozillaDialogClass' }
+
+binding_modes:
+  # AeroSpace 'service' mode -> GlazeWM binding mode
+  - name: 'service'
+    keybindings:
+      # esc = reload config and exit mode (AeroSpace: esc = ['reload-config', 'mode main'])
+      - commands: ['wm-reload-config', 'wm-disable-binding-mode --name service']
+        bindings: ['escape']
+      # f = toggle floating/tiling (AeroSpace: f = ['layout floating tiling', 'mode main'])
+      - commands: ['toggle-floating --centered', 'wm-disable-binding-mode --name service']
+        bindings: ['f']
+      # r = flatten/reset layout (closest: redraw) (AeroSpace: r = ['flatten-workspace-tree', 'mode main'])
+      - commands: ['wm-redraw', 'wm-disable-binding-mode --name service']
+        bindings: ['r']
+
+keybindings:
+  # === Focus (alt+hjkl) === (AeroSpace: alt-h/j/k/l = focus left/down/up/right)
+  - commands: ['focus --direction left']
+    bindings: ['alt+h']
+  - commands: ['focus --direction right']
+    bindings: ['alt+l']
+  - commands: ['focus --direction up']
+    bindings: ['alt+k']
+  - commands: ['focus --direction down']
+    bindings: ['alt+j']
+
+  # === Move window (alt+shift+hjkl) === (AeroSpace: alt-shift-h/j/k/l = move left/down/up/right)
+  - commands: ['move --direction left']
+    bindings: ['alt+shift+h']
+  - commands: ['move --direction right']
+    bindings: ['alt+shift+l']
+  - commands: ['move --direction up']
+    bindings: ['alt+shift+k']
+  - commands: ['move --direction down']
+    bindings: ['alt+shift+j']
+
+  # === Resize (alt+equal / alt+minus) === (AeroSpace: alt-equal = resize smart +50, alt-minus = resize smart -50)
+  # GlazeWM doesn't have "smart resize", so we grow/shrink width (closest equivalent)
+  - commands: ['resize --width +2%', 'resize --height +2%']
+    bindings: ['alt+oem_plus']
+  - commands: ['resize --width -2%', 'resize --height -2%']
+    bindings: ['alt+oem_minus']
+
+  # === Cycle focus between tiling/floating/fullscreen windows ===
+  - commands: ['wm-cycle-focus']
+    bindings: ['alt+space']
+
+  # === Fullscreen (alt+x) === (AeroSpace: alt-x = fullscreen)
+  - commands: ['toggle-fullscreen']
+    bindings: ['alt+x']
+
+  # === Toggle floating/tiling (alt+z) === (AeroSpace: alt-z = 'layout floating tiling')
+  - commands: ['toggle-floating --centered']
+    bindings: ['alt+z']
+
+  # === Layout direction toggles ===
+  # alt+comma = accordion-like horizontal/vertical toggle (closest: toggle tiling direction)
+  - commands: ['toggle-tiling-direction']
+    bindings: ['alt+oem_comma']
+  # alt+slash = tiles horizontal/vertical toggle
+  - commands: ['toggle-tiling-direction']
+    bindings: ['alt+oem_question']
+
+  # === Workspaces (alt+1/2/3/q/w/e/a) ===
+  - commands: ['focus --workspace 1']
+    bindings: ['alt+1']
+  - commands: ['focus --workspace 2']
+    bindings: ['alt+2']
+  - commands: ['focus --workspace 3']
+    bindings: ['alt+3']
+  - commands: ['focus --workspace q']
+    bindings: ['alt+q']
+  - commands: ['focus --workspace w']
+    bindings: ['alt+w']
+  - commands: ['focus --workspace e']
+    bindings: ['alt+e']
+  - commands: ['focus --workspace a']
+    bindings: ['alt+a']
+
+  # === Move window to workspace + follow (alt+shift+1/2/3/q/w/e/a) ===
+  - commands: ['move --workspace 1', 'focus --workspace 1']
+    bindings: ['alt+shift+1']
+  - commands: ['move --workspace 2', 'focus --workspace 2']
+    bindings: ['alt+shift+2']
+  - commands: ['move --workspace 3', 'focus --workspace 3']
+    bindings: ['alt+shift+3']
+  - commands: ['move --workspace q', 'focus --workspace q']
+    bindings: ['alt+shift+q']
+  - commands: ['move --workspace w', 'focus --workspace w']
+    bindings: ['alt+shift+w']
+  - commands: ['move --workspace e', 'focus --workspace e']
+    bindings: ['alt+shift+e']
+  - commands: ['move --workspace a', 'focus --workspace a']
+    bindings: ['alt+shift+a']
+
+  # === Workspace back-and-forth (alt+tab) === (AeroSpace: alt-tab = workspace-back-and-forth)
+  - commands: ['focus --recent-workspace']
+    bindings: ['alt+tab']
+
+  # === Move workspace to next monitor (alt+shift+tab) ===
+  # (AeroSpace: alt-shift-tab = move-workspace-to-monitor --wrap-around next)
+  - commands: ['move-workspace --direction right']
+    bindings: ['alt+shift+tab']
+
+  # === Reload config (alt+shift+r) === (AeroSpace: alt-shift-r = flatten-workspace-tree)
+  # Note: AeroSpace uses this for flatten; keeping as redraw since GlazeWM has no flatten
+  - commands: ['wm-redraw']
+    bindings: ['alt+shift+r']
+
+  # === Enter service mode (alt+shift+semicolon) === (AeroSpace: alt-shift-semicolon = mode service)
+  - commands: ['wm-enable-binding-mode --name service']
+    bindings: ['alt+shift+oem_semicolon']
+
+  # === Pause WM (alt+shift+p) ===
+  - commands: ['wm-toggle-pause']
+    bindings: ['alt+shift+p']
+
+  # === Exit GlazeWM ===
+  - commands: ['wm-exit']
+    bindings: ['alt+shift+ctrl+e']
