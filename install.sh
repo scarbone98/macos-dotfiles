@@ -80,6 +80,15 @@ if command -v clang &>/dev/null; then
 fi
 
 echo ""
+echo "Applying macOS windowing speedups..."
+defaults write NSGlobalDomain NSAutomaticWindowAnimationsEnabled -bool false
+defaults write NSGlobalDomain NSWindowResizeTime -float 0.001
+defaults write com.apple.dock expose-animation-duration -float 0.1
+defaults write com.apple.dock mru-spaces -bool false
+defaults write NSGlobalDomain KeyRepeat -int 2
+defaults write NSGlobalDomain InitialKeyRepeat -int 15
+
+echo ""
 echo "Starting services..."
 brew services start sketchybar 2>/dev/null || true
 

@@ -10,7 +10,7 @@ after-login-command = []
 # 'after-startup-command' is run after 'after-login-command'
 # Available commands : https://nikitabobko.github.io/AeroSpace/commands
 after-startup-command = [
-    'exec-and-forget borders active_color=0xFFFF0000 width=5.0',
+    'exec-and-forget borders active_color=0xFFFF0000 width=5.0 ax_focus=off',
     'exec-and-forget brew services start sketchybar',
 ]
 # Start AeroSpace at login
@@ -129,8 +129,11 @@ alt-shift-k = 'move up'
 alt-shift-l = 'move right'
 
 # See: https://nikitabobko.github.io/AeroSpace/commands#resize
-alt-equal = 'resize smart +50'
-alt-minus = 'resize smart -50'
+alt-equal = 'resize smart +120'
+alt-minus = 'resize smart -120'
+alt-shift-equal = 'resize smart +30'
+alt-shift-minus = 'resize smart -30'
+alt-0 = 'balance-sizes'
 
 # See: https://nikitabobko.github.io/AeroSpace/commands#workspace
 alt-1 = 'workspace 1'
@@ -142,13 +145,13 @@ alt-e = 'workspace e'
 alt-a = 'workspace a'
 
 # See: https://nikitabobko.github.io/AeroSpace/commands#move-node-to-workspace
-alt-shift-1 = ['move-node-to-workspace 1', 'workspace 1', 'exec-and-forget sketchybar --trigger aerospace_windows_change']
-alt-shift-2 = ['move-node-to-workspace 2', 'workspace 2', 'exec-and-forget sketchybar --trigger aerospace_windows_change']
-alt-shift-3 = ['move-node-to-workspace 3', 'workspace 3', 'exec-and-forget sketchybar --trigger aerospace_windows_change']
-alt-shift-q = ['move-node-to-workspace q', 'workspace q', 'exec-and-forget sketchybar --trigger aerospace_windows_change']
-alt-shift-w = ['move-node-to-workspace w', 'workspace w', 'exec-and-forget sketchybar --trigger aerospace_windows_change']
-alt-shift-e = ['move-node-to-workspace e', 'workspace e', 'exec-and-forget sketchybar --trigger aerospace_windows_change']
-alt-shift-a = ['move-node-to-workspace a', 'workspace a', 'exec-and-forget sketchybar --trigger aerospace_windows_change']
+alt-shift-1 = ['move-node-to-workspace --focus-follows-window 1', 'exec-and-forget sketchybar --trigger aerospace_windows_change']
+alt-shift-2 = ['move-node-to-workspace --focus-follows-window 2', 'exec-and-forget sketchybar --trigger aerospace_windows_change']
+alt-shift-3 = ['move-node-to-workspace --focus-follows-window 3', 'exec-and-forget sketchybar --trigger aerospace_windows_change']
+alt-shift-q = ['move-node-to-workspace --focus-follows-window q', 'exec-and-forget sketchybar --trigger aerospace_windows_change']
+alt-shift-w = ['move-node-to-workspace --focus-follows-window w', 'exec-and-forget sketchybar --trigger aerospace_windows_change']
+alt-shift-e = ['move-node-to-workspace --focus-follows-window e', 'exec-and-forget sketchybar --trigger aerospace_windows_change']
+alt-shift-a = ['move-node-to-workspace --focus-follows-window a', 'exec-and-forget sketchybar --trigger aerospace_windows_change']
 
 # See: https://nikitabobko.github.io/AeroSpace/commands#workspace-back-and-forth
 alt-tab = 'workspace-back-and-forth'
@@ -188,13 +191,13 @@ down = 'volume down'
 
 # 'swap' binding mode - swap current workspace windows with target
 [mode.swap.binding]
-1 = ['exec-and-forget /Users/sami/macos-dotfiles/swap-workspaces.sh $(aerospace list-workspaces --focused) 1', 'mode main']
-2 = ['exec-and-forget /Users/sami/macos-dotfiles/swap-workspaces.sh $(aerospace list-workspaces --focused) 2', 'mode main']
-3 = ['exec-and-forget /Users/sami/macos-dotfiles/swap-workspaces.sh $(aerospace list-workspaces --focused) 3', 'mode main']
-q = ['exec-and-forget /Users/sami/macos-dotfiles/swap-workspaces.sh $(aerospace list-workspaces --focused) q', 'mode main']
-w = ['exec-and-forget /Users/sami/macos-dotfiles/swap-workspaces.sh $(aerospace list-workspaces --focused) w', 'mode main']
-e = ['exec-and-forget /Users/sami/macos-dotfiles/swap-workspaces.sh $(aerospace list-workspaces --focused) e', 'mode main']
-a = ['exec-and-forget /Users/sami/macos-dotfiles/swap-workspaces.sh $(aerospace list-workspaces --focused) a', 'mode main']
+1 = ['exec-and-forget /Users/sami/macos-dotfiles/swap-workspaces.sh 1', 'mode main']
+2 = ['exec-and-forget /Users/sami/macos-dotfiles/swap-workspaces.sh 2', 'mode main']
+3 = ['exec-and-forget /Users/sami/macos-dotfiles/swap-workspaces.sh 3', 'mode main']
+q = ['exec-and-forget /Users/sami/macos-dotfiles/swap-workspaces.sh q', 'mode main']
+w = ['exec-and-forget /Users/sami/macos-dotfiles/swap-workspaces.sh w', 'mode main']
+e = ['exec-and-forget /Users/sami/macos-dotfiles/swap-workspaces.sh e', 'mode main']
+a = ['exec-and-forget /Users/sami/macos-dotfiles/swap-workspaces.sh a', 'mode main']
 esc = 'mode main'
 shift-down = ['volume set 0', 'mode main']
 up = 'volume up'
