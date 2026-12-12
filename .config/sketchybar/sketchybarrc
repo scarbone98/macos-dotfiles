@@ -29,7 +29,7 @@ sketchybar --bar position=top height=40 blur_radius=0 color=0xd8000000 \
   --default "${default[@]}" \
   --add event aerospace_workspace_change \
   --add event aerospace_monitor_change \
-  --add event space_windows_change
+  --add event aerospace_windows_change
 
 ##### Collect Initial AeroSpace & Display State #####
 source "$CONFIG_DIR/plugins/icon_map_fn.sh"
@@ -122,7 +122,7 @@ batch+=(
     updates=on
     update_freq=15
     script="$PLUGIN_DIR/space_windows.sh"
-  --subscribe space_separator aerospace_workspace_change front_app_switched space_windows_change display_change
+  --subscribe space_separator aerospace_workspace_change aerospace_windows_change front_app_switched space_windows_change display_change
 
   --add item front_app left
   --set front_app

@@ -142,13 +142,13 @@ alt-e = 'workspace e'
 alt-a = 'workspace a'
 
 # See: https://nikitabobko.github.io/AeroSpace/commands#move-node-to-workspace
-alt-shift-1 = ['move-node-to-workspace 1', 'workspace 1', 'exec-and-forget sketchybar --trigger space_windows_change']
-alt-shift-2 = ['move-node-to-workspace 2', 'workspace 2', 'exec-and-forget sketchybar --trigger space_windows_change']
-alt-shift-3 = ['move-node-to-workspace 3', 'workspace 3', 'exec-and-forget sketchybar --trigger space_windows_change']
-alt-shift-q = ['move-node-to-workspace q', 'workspace q', 'exec-and-forget sketchybar --trigger space_windows_change']
-alt-shift-w = ['move-node-to-workspace w', 'workspace w', 'exec-and-forget sketchybar --trigger space_windows_change']
-alt-shift-e = ['move-node-to-workspace e', 'workspace e', 'exec-and-forget sketchybar --trigger space_windows_change']
-alt-shift-a = ['move-node-to-workspace a', 'workspace a', 'exec-and-forget sketchybar --trigger space_windows_change']
+alt-shift-1 = ['move-node-to-workspace 1', 'workspace 1', 'exec-and-forget sketchybar --trigger aerospace_windows_change']
+alt-shift-2 = ['move-node-to-workspace 2', 'workspace 2', 'exec-and-forget sketchybar --trigger aerospace_windows_change']
+alt-shift-3 = ['move-node-to-workspace 3', 'workspace 3', 'exec-and-forget sketchybar --trigger aerospace_windows_change']
+alt-shift-q = ['move-node-to-workspace q', 'workspace q', 'exec-and-forget sketchybar --trigger aerospace_windows_change']
+alt-shift-w = ['move-node-to-workspace w', 'workspace w', 'exec-and-forget sketchybar --trigger aerospace_windows_change']
+alt-shift-e = ['move-node-to-workspace e', 'workspace e', 'exec-and-forget sketchybar --trigger aerospace_windows_change']
+alt-shift-a = ['move-node-to-workspace a', 'workspace a', 'exec-and-forget sketchybar --trigger aerospace_windows_change']
 
 # See: https://nikitabobko.github.io/AeroSpace/commands#workspace-back-and-forth
 alt-tab = 'workspace-back-and-forth'
@@ -168,7 +168,7 @@ alt-s = 'mode swap'
 # 'service' binding mode declaration.
 # See: https://nikitabobko.github.io/AeroSpace/guide#binding-modes
 [mode.service.binding]
-backspace = ['close-all-windows-but-current', 'exec-and-forget sketchybar --trigger space_windows_change', 'mode main']
+backspace = ['close-all-windows-but-current', 'exec-and-forget sketchybar --trigger aerospace_windows_change', 'mode main']
 esc = ['reload-config', 'mode main']
 f = [
     'layout floating tiling',
@@ -208,3 +208,9 @@ q = 3
 w = 3
 e = 3
 a = 1
+
+# Immediately update SketchyBar icons whenever AeroSpace detects any new window
+[[on-window-detected]]
+if.app-name-regex-substring = '.'
+check-further-callbacks = true
+run = ['exec-and-forget sketchybar --trigger aerospace_windows_change']

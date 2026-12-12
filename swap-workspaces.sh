@@ -28,4 +28,4 @@ done <<< "$WS2_WINDOWS"
 aerospace workspace "$WS2"
 
 # Both workspaces' window sets changed — tell sketchybar to redraw the icons.
-sketchybar --trigger space_windows_change
+sketchybar --trigger aerospace_windows_change

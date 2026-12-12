@@ -36,16 +36,17 @@ if [ "$SENDER" = "aerospace_workspace_change" ] && [ -n "$FOCUSED_WORKSPACE" ]; 
   exit 0
 fi
 
-# On front_app_switched, skip entirely if this was caused by a workspace switch
-# within the last 2s (prevents aerospace IPC contention during rapid switching).
-if [ "$SENDER" = "front_app_switched" ]; then
+# On macOS front_app_switched / native space_windows_change, skip if caused by a
+# workspace switch within the last 2s (prevents aerospace IPC contention during
+# rapid switching). Explicit aerospace_windows_change always runs immediately.
+if [ "$SENDER" = "front_app_switched" ] || [ "$SENDER" = "space_windows_change" ]; then
   now="$(date +%s)"
   ws_ts=0
   [ -f "$CACHE_WS_TS" ] && read -r ws_ts < "$CACHE_WS_TS"
   if [ $((now - ws_ts)) -lt 2 ]; then
     exit 0
   fi
-  ( sleep 0.25; sketchybar --trigger space_windows_change ) &
+  ( sleep 0.25; sketchybar --trigger aerospace_windows_change ) &
 fi
 
 # Single aerospace call for all windows
