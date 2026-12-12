@@ -1,22 +1,16 @@
-# A simple sketchybar config for aerospace users to get started with
-# Not too different from the base starting config!
+# Optimized SketchyBar config for AeroSpace users
+# Batched startup + state-cached plugins to minimize IPC and redraws.
 
 PLUGIN_DIR="$CONFIG_DIR/plugins"
 
-##### Bar Appearance #####
-# Configuring the general appearance of the bar.
-# These are only some of the options available. For all options see:
-# https://felixkratz.github.io/SketchyBar/config/bar
-# If you are looking for other colors, see the color picker:
-# https://felixkratz.github.io/SketchyBar/config/tricks#color-picker
+# Clear stale caches so startup/reload always populates fresh state
+rm -f /tmp/sketchybar_windows_hash /tmp/sketchybar_focused_ws /tmp/sketchybar_windows_cache \
+      /tmp/sketchybar_windows_raw /tmp/sketchybar_ws_state /tmp/sketchybar_ws_switched \
+      /tmp/sketchybar_clock /tmp/sketchybar_cpu /tmp/sketchybar_mem \
+      /tmp/sketchybar_disk /tmp/sketchybar_batt
+rm -rf /tmp/sketchybar_space_windows.lock
 
-sketchybar --bar position=top height=40 blur_radius=30 color=0x40000000
-
-##### Changing Defaults #####
-# We now change some default values, which are applied to all further items.
-# For a full list of all available item properties see:
-# https://felixkratz.github.io/SketchyBar/config/items
-
+##### Bar Appearance & Defaults (single batched call) #####
 default=(
   padding_left=5
   padding_right=5
@@ -28,99 +22,157 @@ default=(
   icon.padding_right=4
   label.padding_left=4
   label.padding_right=4
-  updates=on
+  updates=off
 )
-sketchybar --default "${default[@]}"
 
-##### Adding aeropsace layouts #####
-# Add the aerospace events we specified in aerospace.toml
-sketchybar --add event aerospace_workspace_change
-sketchybar --add event aerospace_monitor_change
+sketchybar --bar position=top height=40 blur_radius=0 color=0xd8000000 \
+  --default "${default[@]}" \
+  --add event aerospace_workspace_change \
+  --add event aerospace_monitor_change \
+  --add event space_windows_change
 
-for sid in 1 2 3 q w e a; do
-  sketchybar --add item space.$sid left \
-    --subscribe space.$sid aerospace_workspace_change \
-    --set space.$sid \
-    drawing=on \
-    background.color=0x44ffffff \
-    background.corner_radius=5 \
-    background.drawing=on \
-    background.border_color=0xAAFFFFFF \
-    background.border_width=0 \
-    background.height=25 \
-    icon="$sid" \
-    icon.padding_left=10 \
-    icon.shadow.distance=4 \
-    icon.shadow.color=0xA0000000 \
-    label.font="sketchybar-app-font:Regular:16.0" \
-    label.padding_right=20 \
-    label.padding_left=0 \
-    label.y_offset=-1 \
-    label.shadow.drawing=off \
-    label.shadow.color=0xA0000000 \
-    label.shadow.distance=4 \
-    click_script="aerospace workspace $sid" \
-    script="$CONFIG_DIR/plugins/aerospace.sh $sid"
-done
+##### Collect Initial AeroSpace & Display State #####
+source "$CONFIG_DIR/plugins/icon_map_fn.sh"
 
-# Load Icons on startup
-for mid in $(aerospace list-monitors | cut -c1); do
-  for sid in $(aerospace list-workspaces --monitor $mid --empty no); do
-  apps=$(aerospace list-windows --workspace "$sid" | awk -F'|' '{gsub(/^ *| *$/, "", $2); print $2}')
+_focused_ws="$(aerospace list-workspaces --focused)"
+_all_windows="$(aerospace list-windows --all --format "%{workspace}|%{app-name}")"
+printf '%s\n' "$_focused_ws" > /tmp/sketchybar_focused_ws
+printf '%s' "$_all_windows" > /tmp/sketchybar_windows_raw
 
-  sketchybar --set space.$sid drawing=on
+WIDE_DISPLAYS="$(sketchybar --query displays | /opt/homebrew/bin/jq -r '[.[] | select(.frame.w >= 1400) | ."arrangement-id"] | join(",")' 2>/dev/null)"
+DISPLAY_ARGS=()
+[ -n "$WIDE_DISPLAYS" ] && DISPLAY_ARGS=(display="$WIDE_DISPLAYS")
 
-  icon_strip=" "
-  if [ "${apps}" != "" ]; then
-    while read -r app; do
-      icon_strip+=" $($CONFIG_DIR/plugins/icon_map_fn.sh "$app")"
-    done <<<"${apps}"
+##### Build All Items in One Batched SketchyBar Call #####
+WORKSPACES="1 2 3 q w e a"
+for sid in $WORKSPACES; do eval "strip_$sid="; done
+
+while IFS='|' read -r ws app; do
+  ws="${ws//[[:space:]]/}"
+  case " $WORKSPACES " in *" $ws "*) ;; *) continue ;; esac
+  app="${app#"${app%%[![:space:]]*}"}"
+  app="${app%"${app##*[![:space:]]}"}"
+  icon_result=""
+  icon_map "$app"
+  eval "strip_$ws+=\" \$icon_result\""
+done <<< "$_all_windows"
+
+batch=()
+state_out=""
+for sid in $WORKSPACES; do
+  eval "strip=\$strip_$sid"
+  [ -n "$strip" ] && strip=" $strip"
+  state_out+="${sid}|${strip}"$'\n'
+
+  if [ "$sid" = "$_focused_ws" ]; then
+    bg_color=0x88FF0000
+    border_color=0xFFFF0000
+    border_width=2
+    shadow_draw=on
   else
-    icon_strip=""
+    bg_color=0x44FFFFFF
+    border_color=0xAAFFFFFF
+    border_width=0
+    shadow_draw=off
   fi
-  sketchybar --set space.$sid label="$icon_strip"
-  done
+
+  batch+=(
+    --add item "space.$sid" left
+    --set "space.$sid"
+      drawing=on
+      background.color="$bg_color"
+      background.corner_radius=5
+      background.drawing=on
+      background.border_color="$border_color"
+      background.border_width="$border_width"
+      background.height=25
+      icon="$sid"
+      icon.padding_left=10
+      icon.shadow.drawing="$shadow_draw"
+      icon.shadow.distance=4
+      icon.shadow.color=0xA0000000
+      label.font="sketchybar-app-font:Regular:16.0"
+      label.padding_right=20
+      label.padding_left=0
+      label.y_offset=-1
+      label.shadow.drawing="$shadow_draw"
+      label.shadow.color=0xA0000000
+      label.shadow.distance=4
+      label="$strip"
+      click_script="aerospace workspace $sid"
+  )
 done
+printf '%s' "$state_out" > /tmp/sketchybar_ws_state
 
-sketchybar --add item space_separator left \
-  --set space_separator icon="💩" \
-  icon.padding_left=4 \
-  label.drawing=off \
-  background.drawing=off \
-  script="$PLUGIN_DIR/space_windows.sh" \
-  --subscribe space_separator aerospace_workspace_change front_app_switched space_windows_change aerospace_monitor_change
+# Stats widgets: use icon for the value, label for the glyph (so glyph appears to the right)
+STAT_STYLE=(
+  icon.font="Hack Nerd Font:Italic:13.0"
+  icon.color=0xFFFFFFFF
+  label.font="Hack Nerd Font:Bold:17.0"
+  label.color=0xFFFFFFFF
+)
 
-# Front app!!
-sketchybar --add item front_app left \
-  --set front_app icon.drawing=off \
-  script="$PLUGIN_DIR/front_app.sh" \
+batch+=(
+  --add item space_separator left
+  --set space_separator
+    icon="💩"
+    icon.padding_left=4
+    label.drawing=off
+    background.drawing=off
+    updates=on
+    update_freq=15
+    script="$PLUGIN_DIR/space_windows.sh"
+  --subscribe space_separator aerospace_workspace_change front_app_switched space_windows_change display_change
+
+  --add item front_app left
+  --set front_app
+    icon.drawing=off
+    updates=on
+    script="$PLUGIN_DIR/front_app.sh"
   --subscribe front_app front_app_switched
 
-##### Adding Right Items #####
-# In the same way as the left items we can add items to the right side.
-# Additional position (e.g. center) are available, see:
-# https://felixkratz.github.io/SketchyBar/config/items#adding-items-to-sketchybar
+  --add item clock right
+  --set clock
+    updates=on
+    update_freq=15
+    script="$PLUGIN_DIR/clock.sh"
 
-# Some items refresh on a fixed cycle, e.g. the clock runs its script once
-# every 10s. Other gititems respond to events they subscribe to, e.g. the
-# volume.sh script is only executed once an actual change in system audio
-# volume is registered. More info about the event system can be found here:
-# https://felixkratz.github.io/SketchyBar/config/events
+  --add item volume right
+  --set volume
+    updates=on
+    script="$PLUGIN_DIR/volume.sh"
+  --subscribe volume volume_change
 
-sketchybar --add item clock right \
-  --set clock update_freq=10 script="$PLUGIN_DIR/clock.sh" \
-  --add item volume right \
-  --set volume script="$PLUGIN_DIR/volume.sh" \
-  --subscribe volume volume_change \
-  --add item battery right \
-  --set battery update_freq=120 script="$PLUGIN_DIR/battery.sh" \
-  --subscribe battery system_woke power_source_change \
-  --add item swap e \
-  --set swap update_freq=20 script="$PLUGIN_DIR/memswap.sh" \
-  icon="" \
-  label.font="Hack Nerd Font:Italic:13.0" \
-  icon.color=0x44FFFFFF \
-  label.color=0x44FFFFFF
+  --add item battery right
+  --set battery
+    updates=on
+    update_freq=120
+    script="$PLUGIN_DIR/battery.sh"
+  --subscribe battery system_woke power_source_change
 
-##### Force all scripts to run the first time (never do this in a script) #####
-sketchybar --update
+  --add item cpu e
+  --set cpu
+    "${DISPLAY_ARGS[@]}"
+    updates=when_shown
+    update_freq=15
+    script="$PLUGIN_DIR/cpu.sh"
+    label="󰾆"
+
+  --add item memory e
+  --set memory
+    "${DISPLAY_ARGS[@]}"
+    updates=when_shown
+    update_freq=30
+    script="$PLUGIN_DIR/memswap.sh"
+    label="󰍛" "${STAT_STYLE[@]}"
+
+  --add item disk e
+  --set disk
+    "${DISPLAY_ARGS[@]}"
+    updates=when_shown
+    update_freq=300
+    script="$PLUGIN_DIR/disk.sh"
+    label="󰋊" "${STAT_STYLE[@]}"
+)
+
+sketchybar "${batch[@]}" --update

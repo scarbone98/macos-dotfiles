@@ -1,28 +1,28 @@
-#!/bin/sh
+#!/bin/bash
 
-PERCENTAGE="$(pmset -g batt | grep -Eo "\d+%" | cut -d% -f1)"
-CHARGING="$(pmset -g batt | grep 'AC Power')"
+VAL_CACHE="/tmp/sketchybar_batt"
+BATT_INFO="$(pmset -g batt)"
 
-if [ "$PERCENTAGE" = "" ]; then
-  exit 0
-fi
+[[ "$BATT_INFO" =~ ([0-9]+)% ]] || exit 0
+PERCENTAGE="${BASH_REMATCH[1]}"
 
-case "${PERCENTAGE}" in
-  9[0-9]|100) ICON=""
-  ;;
-  [6-8][0-9]) ICON=""
-  ;;
-  [3-5][0-9]) ICON=""
-  ;;
-  [1-2][0-9]) ICON=""
-  ;;
-  *) ICON=""
-esac
-
-if [[ "$CHARGING" != "" ]]; then
+if [[ "$BATT_INFO" == *"AC Power"* ]]; then
   ICON=""
+else
+  case "$PERCENTAGE" in
+    9[0-9]|100) ICON="" ;;
+    [6-8][0-9]) ICON="" ;;
+    [3-5][0-9]) ICON="" ;;
+    [1-2][0-9]) ICON="" ;;
+    *)          ICON="" ;;
+  esac
 fi
 
-# The item invoking this script (name $NAME) will get its icon and label
-# updated with the current battery status
+val="${ICON}|${PERCENTAGE}%"
+if [ -f "$VAL_CACHE" ]; then
+  read -r prev < "$VAL_CACHE"
+  [ "$prev" = "$val" ] && exit 0
+fi
+
+printf '%s\n' "$val" > "$VAL_CACHE"
 sketchybar --set "$NAME" icon="$ICON" label="${PERCENTAGE}%"

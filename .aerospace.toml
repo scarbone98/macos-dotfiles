@@ -40,10 +40,9 @@ default-root-container-orientation = 'auto'
 # Fallback value (if you omit the key): on-focused-monitor-changed = []
 on-focused-monitor-changed = ['move-mouse monitor-lazy-center']
 
-# Notify sketchybar on workspace change
+# Update sketchybar focused workspace highlight via native Mach IPC helper (~1-2ms, no shell/CLI spawn)
 exec-on-workspace-change = [
-  '/bin/bash', '-c',
-  'sketchybar --trigger aerospace_workspace_change FOCUSED_WORKSPACE=$AEROSPACE_FOCUSED_WORKSPACE PREV_WORKSPACE=$AEROSPACE_PREV_WORKSPACE',
+  '/Users/sami/.config/sketchybar/plugins/ws_notify',
 ]
 
 # You can effectively turn off macOS "Hide application" (cmd-h) feature by toggling this flag
@@ -70,7 +69,7 @@ inner.vertical = 8
 outer.bottom = 8
 outer.left = 8
 outer.right = 8
-outer.top = 8
+outer.top = [{ monitor."built-in" = 16 }, 48]
 
 # 'main' binding mode declaration
 # See: https://nikitabobko.github.io/AeroSpace/guide#binding-modes
@@ -143,13 +142,13 @@ alt-e = 'workspace e'
 alt-a = 'workspace a'
 
 # See: https://nikitabobko.github.io/AeroSpace/commands#move-node-to-workspace
-alt-shift-1 = ['move-node-to-workspace 1', 'workspace 1']
-alt-shift-2 = ['move-node-to-workspace 2', 'workspace 2']
-alt-shift-3 = ['move-node-to-workspace 3', 'workspace 3']
-alt-shift-q = ['move-node-to-workspace q', 'workspace q']
-alt-shift-w = ['move-node-to-workspace w', 'workspace w']
-alt-shift-e = ['move-node-to-workspace e', 'workspace e']
-alt-shift-a = ['move-node-to-workspace a', 'workspace a']
+alt-shift-1 = ['move-node-to-workspace 1', 'workspace 1', 'exec-and-forget sketchybar --trigger space_windows_change']
+alt-shift-2 = ['move-node-to-workspace 2', 'workspace 2', 'exec-and-forget sketchybar --trigger space_windows_change']
+alt-shift-3 = ['move-node-to-workspace 3', 'workspace 3', 'exec-and-forget sketchybar --trigger space_windows_change']
+alt-shift-q = ['move-node-to-workspace q', 'workspace q', 'exec-and-forget sketchybar --trigger space_windows_change']
+alt-shift-w = ['move-node-to-workspace w', 'workspace w', 'exec-and-forget sketchybar --trigger space_windows_change']
+alt-shift-e = ['move-node-to-workspace e', 'workspace e', 'exec-and-forget sketchybar --trigger space_windows_change']
+alt-shift-a = ['move-node-to-workspace a', 'workspace a', 'exec-and-forget sketchybar --trigger space_windows_change']
 
 # See: https://nikitabobko.github.io/AeroSpace/commands#workspace-back-and-forth
 alt-tab = 'workspace-back-and-forth'
@@ -163,11 +162,13 @@ alt-shift-semicolon = 'mode service'
 
 alt-z = 'layout floating tiling'
 
+# Swap current workspace's windows with target workspace
+alt-s = 'mode swap'
 
 # 'service' binding mode declaration.
 # See: https://nikitabobko.github.io/AeroSpace/guide#binding-modes
 [mode.service.binding]
-backspace = ['close-all-windows-but-current', 'mode main']
+backspace = ['close-all-windows-but-current', 'exec-and-forget sketchybar --trigger space_windows_change', 'mode main']
 esc = ['reload-config', 'mode main']
 f = [
     'layout floating tiling',
@@ -184,6 +185,17 @@ alt-shift-k = ['join-with up', 'mode main']
 alt-shift-l = ['join-with right', 'mode main']
 
 down = 'volume down'
+
+# 'swap' binding mode - swap current workspace windows with target
+[mode.swap.binding]
+1 = ['exec-and-forget /Users/sami/macos-dotfiles/swap-workspaces.sh $(aerospace list-workspaces --focused) 1', 'mode main']
+2 = ['exec-and-forget /Users/sami/macos-dotfiles/swap-workspaces.sh $(aerospace list-workspaces --focused) 2', 'mode main']
+3 = ['exec-and-forget /Users/sami/macos-dotfiles/swap-workspaces.sh $(aerospace list-workspaces --focused) 3', 'mode main']
+q = ['exec-and-forget /Users/sami/macos-dotfiles/swap-workspaces.sh $(aerospace list-workspaces --focused) q', 'mode main']
+w = ['exec-and-forget /Users/sami/macos-dotfiles/swap-workspaces.sh $(aerospace list-workspaces --focused) w', 'mode main']
+e = ['exec-and-forget /Users/sami/macos-dotfiles/swap-workspaces.sh $(aerospace list-workspaces --focused) e', 'mode main']
+a = ['exec-and-forget /Users/sami/macos-dotfiles/swap-workspaces.sh $(aerospace list-workspaces --focused) a', 'mode main']
+esc = 'mode main'
 shift-down = ['volume set 0', 'mode main']
 up = 'volume up'
 

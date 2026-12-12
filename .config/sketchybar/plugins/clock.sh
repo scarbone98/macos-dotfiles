@@ -1,8 +1,11 @@
 #!/bin/sh
 
-# The $NAME variable is passed from sketchybar and holds the name of
-# the item invoking this script:
-# https://felixkratz.github.io/SketchyBar/config/events#events-and-scripting
+CACHE_FILE="/tmp/sketchybar_clock"
+NOW="$(date '+%a %d %b   %H:%M')"
 
-sketchybar --set "$NAME" label="$(date '+%a %d %b   %H:%M')"
+if [ -f "$CACHE_FILE" ] && [ "$(cat "$CACHE_FILE")" = "$NOW" ]; then
+  exit 0
+fi
 
+printf '%s' "$NOW" > "$CACHE_FILE"
+sketchybar --set "$NAME" label="$NOW"

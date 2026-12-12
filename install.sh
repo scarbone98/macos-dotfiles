@@ -70,6 +70,14 @@ link ".config/sketchybar/plugins/battery.sh"
 link ".config/sketchybar/plugins/volume.sh"
 link ".config/sketchybar/plugins/wifi.sh"
 link ".config/sketchybar/plugins/memswap.sh"
+link ".config/sketchybar/plugins/cpu.sh"
+link ".config/sketchybar/plugins/disk.sh"
+
+# Build native SketchyBar workspace notifier helper
+if command -v clang &>/dev/null; then
+  clang -O2 -o "$DOTFILES_DIR/.config/sketchybar/plugins/ws_notify" "$DOTFILES_DIR/.config/sketchybar/plugins/ws_notify.c"
+  link ".config/sketchybar/plugins/ws_notify"
+fi
 
 echo ""
 echo "Starting services..."
